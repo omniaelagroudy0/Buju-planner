@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bullet Journal Planner — One Notebook System</title>
+<meta name="description" content="One notebook system — daily Top 3, monthly timeline, habit tracker and mood tracking in one place. Works offline.">
+<meta name="theme-color" content="#191919">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BuJo Planner">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<style>
+  :root{
+    --paper:#fdfbf6; --paper2:#f7f3ea; --ink:#191919; --muted:#6b6b6b;
+    --line:#e8e0d0; --accent:#c96f4a; --accent2:#5a6e4f; --gold:#b9975b;
+    --card:#ffffff; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color:var(--ink); background:var(--paper);
+    background-image: radial-gradient(#d9d0bc 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  a{color:var(--accent)}
+  /* Header */
+  header{
+    background:var(--ink); color:#fff; padding:18px 20px 14px;
+    position:sticky; top:0; z-index:50; box-shadow:0 4px 20px rgba(0,0,0,.18);
+  }
+  .header-inner{max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between}
+  .brand{display:flex; gap:12px; align-items:center}
+  .logo{width:44px;height:44px;border-radius:10px;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:24px}
+  .brand h1{margin:0;font-family:Georgia, serif; font-size:22px; letter-spacing:.2px}
+  .brand p{margin:2px 0 0; font-size:12.5px; opacity:.85}
+  .controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  .month-nav{display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.12); padding:6px; border-radius:999px}
+  .month-nav button, .btn{
+    border:0; cursor:pointer; border-radius:999px; padding:8px 14px; font-weight:700; font-size:13px;
+  }
+  .month-nav button{background:#fff; color:var(--ink)}
+  .month-nav .month-label{min-width:150px; text-align:center; font-weight:800; font-size:14px}
+  .btn{background:var(--accent); color:#fff}
+  .btn.secondary{background:#fff; color:var(--ink)}
+  .btn.ghost{background:transparent; color:#fff; border:1px solid rgba(255,255,255,.4)}
+  .btn.small{padding:6px 10px; font-size:12px}
+  /* Tabs */
+  .tabs{max-width:1180px; margin:16px auto 0; padding:0 16px; display:flex; gap:8px; flex-wrap:wrap}
+  .tab{border:1px solid var(--line); background:#fff; padding:10px 16px; border-radius:999px; cursor:pointer; font-weight:700; font-size:13.5px}
+  .tab.active{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .wrap{max-width:1180px; margin:0 auto; padding:16px}
+  /* Cards */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px; box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .card h2{margin:0 0 6px; font-family:Georgia, serif; font-size:22px}
+  .card h3{margin:14px 0 8px; font-size:14px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+  .muted{color:var(--muted); font-size:13.5px; line-height:1.5}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+  @media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+  /* How to */
+  .howto{background:#fff8ec; border:1px solid #f0d9a8; border-radius:var(--radius); padding:16px 18px; margin-bottom:16px}
+  .howto ol{margin:8px 0 0 18px; padding:0; line-height:1.6; font-size:14px}
+  .pill{display:inline-block; background:var(--ink); color:#fff; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:4px 8px; border-radius:999px}
+  /* Inputs */
+  input[type="text"], textarea, select{
+    width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14px; background:#fff; outline:none;
+  }
+  input:focus, textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(201,111,74,.15)}
+  textarea{resize:vertical; min-height:64px}
+  label{font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); display:block; margin-bottom:6px}
+  /* Timeline table */
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th, td{border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; vertical-align:top}
+  th{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted)}
+  .day-num{font-weight:800; white-space:nowrap}
+  .day-letter{color:var(--muted); font-weight:700}
+  .timeline-input{border:0; padding:4px 6px; font-size:13px}
+  .timeline-input:focus{box-shadow:none; background:#fff8ec}
+  .mood-select{width:64px; padding:4px; font-size:13px}
+  /* Lists */
+  .list-row{display:flex; gap:8px; align-items:center; margin-bottom:8px}
+  .list-row .check{width:22px;height:22px; flex:0 0 22px; border:2px solid var(--ink); border-radius:50%; display:grid; place-items:center; cursor:pointer; font-size:13px; background:#fff}
+  .list-row .check.done{background:var(--accent2); color:#fff; border-color:var(--accent2)}
+  .list-row input{flex:1}
+  .list-row .del{border:0; background:transparent; cursor:pointer; color:#bbb; font-size:18px}
+  .list-row .del:hover{color:#c00}
+  .top3-row{display:flex; gap:10px; align-items:center; margin-bottom:10px}
+  .top-num{width:34px;height:34px; flex:0 0 34px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font-weight:900}
+  .top-num.n1{background:var(--accent)}
+  /* Day pills */
+  .day-pills{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0}
+  .day-pill{width:38px;height:38px; border-radius:50%; border:1px solid var(--line); background:#fff; cursor:pointer; font-weight:700; font-size:13px; position:relative}
+  .day-pill.active{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .day-pill.has-mood::after{content:""; position:absolute; bottom:4px; left:50%; transform:translateX(-50%); width:6px;height:6px;border-radius:50%; background:var(--accent)}
+  .day-pill.today{outline:2px solid var(--accent); outline-offset:2px}
+  /* Habit tracker */
+  .habit-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:12px}
+  .habit-table{min-width:900px}
+  .habit-table th, .habit-table td{text-align:center; padding:6px 4px}
+  .habit-table th:first-child, .habit-table td:first-child{text-align:left; min-width:180px}
+  .habit-check{width:26px;height:26px; border-radius:50%; border:1.5px solid #ccc; background:#fff; cursor:pointer; font-size:13px; line-height:1}
+  .habit-check.done{background:var(--accent2); color:#fff; border-color:var(--accent2)}
+  .week1{background:#fff3d6 !important}
+  .habit-name{font-weight:700}
+  /* Mood chart */
+  .mood-bars{display:flex; align-items:flex-end; gap:4px; height:120px; padding-top:10px}
+  .mood-bar{flex:1; background:var(--line); border-radius:6px 6px 0 0; min-height:8px; position:relative; cursor:pointer}
+  .mood-bar span{position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); font-size:10px; color:var(--muted)}
+  .mood-bar.m1{background:#d94f4f}.mood-bar.m2{background:#e67e22}.mood-bar.m3{background:#f1c40f}.mood-bar.m4{background:#7fb069}.mood-bar.m5{background:#2a9d8f}
+  .stat{background:var(--paper2); border-radius:12px; padding:14px; text-align:center}
+  .stat b{font-size:26px; display:block}
+  .stat span{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-weight:700}
+  /* Footer */
+  footer{max-width:1180px; margin:20px auto 40px; padding:0 16px; color:var(--muted); font-size:12.5px; text-align:center}
+  .hidden{display:none !important}
+  .toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 16px; border-radius:999px; font-size:13px; font-weight:700; z-index:100; box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  /* Bottom nav (mobile app feel) */
+  .bottom-nav{display:none}
+  @media(max-width:768px){
+    .tabs{display:none !important}
+    .bottom-nav{
+      display:flex; position:fixed; bottom:0; left:0; right:0; z-index:60;
+      background:#191919; padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+      justify-content:space-around; box-shadow:0 -4px 20px rgba(0,0,0,.25);
+    }
+    .bottom-nav button{background:transparent; border:0; color:#fff; font-size:11px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 10px; border-radius:12px; cursor:pointer; opacity:.75}
+    .bottom-nav button.active{opacity:1; background:rgba(255,255,255,.15)}
+    .bottom-nav button span{font-size:20px}
+    body{padding-bottom:84px}
+    .wrap{padding:12px}
+    .card{padding:14px}
+    header{padding:12px 12px 10px}
+    .brand h1{font-size:18px}
+    .brand p{font-size:11px}
+    .logo{width:38px;height:38px;font-size:20px}
+    .month-nav .month-label{min-width:120px; font-size:13px}
+    .btn, .month-nav button{padding:9px 12px; min-height:40px}
+    .day-pill{width:42px;height:42px}
+    .list-row .check{width:28px;height:28px; flex-basis:28px}
+    .habit-check{width:30px;height:30px}
+    input[type="text"], textarea, select{font-size:16px !important; padding:12px} /* prevents iOS zoom */
+    .toast{bottom:96px}
+  }
+  /* Install banner */
+  .install-banner{display:none; background:#fff8ec; border:1px solid #f0d9a8; border-radius:12px; padding:12px 14px; margin-bottom:12px; font-size:13.5px; line-height:1.5}
+  .install-banner.show{display:block}
+  /* Print */
+  @media print{
+    header, .tabs, .no-print{display:none !important}
+    body{background:#fff; background-image:none}
+    .wrap{max-width:none; padding:0}
+    .card{box-shadow:none; break-inside:avoid; border:1px solid #ddd}
+    .page-break{break-before:page}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo">📓</div>
+      <div>
+        <h1>Bullet Journal Planner</h1>
+        <p>One notebook system — tasks, calendar, habits &amp; mood in one place</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="month-nav">
+        <button onclick="changeMonth(-1)">‹</button>
+        <div class="month-label" id="monthLabel">December 2026</div>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+      <button class="btn secondary" onclick="window.print()">🖨️ Print / Save PDF</button>
+      <button class="btn ghost" onclick="exportData()">⬇ Export</button>
+      <button class="btn ghost" onclick="clearMonth()">Clear month</button>
+    </div>
+  </div>
+</header>
+
+<div class="tabs no-print">
+  <button class="tab active" data-tab="monthly" onclick="showTab('monthly')">📅 Monthly Log</button>
+  <button class="tab" data-tab="daily" onclick="showTab('daily')">✅ Daily Log</button>
+  <button class="tab" data-tab="habits" onclick="showTab('habits')">🌱 Habits &amp; Mood</button>
+  <button class="tab" data-tab="guide" onclick="showTab('guide')">📖 How to Use</button>
+</div>
+
+<div class="wrap">
+
+  <!-- HOW TO STRIP -->
+  <div class="howto no-print" id="howtoStrip">
+    <span class="pill">Start here — 2 minutes</span>
+    <ol>
+      <li><b>Monthly:</b> Write your monthly <b>Action Plan</b> (right side). Left side is your <b>Timeline</b> — one line per day for what <i>actually</i> happened.</li>
+      <li><b>Daily:</b> Each morning, write today's <b>Top 3</b>. #1 = the one thing that makes today a success. Everything else is a bonus.</li>
+      <li><b>Habits:</b> Pick <b>max 3 tiny actions</b> for 30 days. Week 1 is a test run — then adjust.</li>
+      <li><b>Mood + Notes:</b> Jot feelings, events &amp; thoughts as single sentences. Context builds itself — no extra app needed.</li>
+    </ol>
+  </div>
+
+  <!-- MONTHLY -->
+  <section id="tab-monthly">
+    <div class="grid2">
+      <!-- LEFT: Timeline -->
+      <div class="card">
+        <h2>Monthly Timeline</h2>
+        <p class="muted">Not what you <i>planned</i> — what <i>actually</i> happened. One noteworthy line per day. Spot patterns, break old ones.</p>
+        <table>
+          <thead><tr><th style="width:52px">Date</th><th style="width:36px">Day</th><th>What actually happened (1 line)</th><th style="width:74px">Mood</th></tr></thead>
+          <tbody id="timelineBody"></tbody>
+        </table>
+      </div>
+
+      <!-- RIGHT: Action Plan -->
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <h2>Monthly Action Plan</h2>
+          <p class="muted">Actions, not tasks. What do you want to <i>act on</i> this month? Keep it short — friction helps you choose.</p>
+          <div id="monthlyActions"></div>
+          <button class="btn small" onclick="addMonthlyAction()">+ Add action</button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h3>⭐ Top 3 for this month</h3>
+          <div id="monthlyTop3"></div>
+        </div>
+
+        <div class="card">
+          <h3>📝 Monthly notes &amp; intentions</h3>
+          <textarea id="monthlyNotes" placeholder="What matters this month? What will you say no to?"></textarea>
+          <h3 style="margin-top:16px">🔁 End-of-month reflection</h3>
+          <textarea id="monthlyReflection" placeholder="What pattern do you see? What did you learn? What will you do differently next month?"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Habit tracker piggyback -->
+    <div class="card" style="margin-top:16px">
+      <h2>Habit Tracker <span style="font-size:13px; color:var(--muted); font-family:sans-serif">— max 3 tiny actions, 30 days</span></h2>
+      <p class="muted">Week 1 (yellow) is a <b>test run</b> — see how much effort it really takes, then dial it in. Tap a circle to mark done. Keep the bar so low you'll actually do it.</p>
+      <div class="grid3" id="habitNames"></div>
+      <div class="habit-scroll" style="margin-top:12px">
+        <table class="habit-table">
+          <thead id="habitHead"></thead>
+          <tbody id="habitBody"></tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top:8px">💡 Tip: Piggyback habits onto things you already do (after coffee → 2-min stretch).</p>
+    </div>
+  </section>
+
+  <!-- DAILY -->
+  <section id="tab-daily" class="hidden">
+    <div class="card">
+      <h2>Daily Log</h2>
+      <p class="muted">Every morning: turn to a blank spread, write the date, scan yesterday for anything urgent, then write today's actions as clear single sentences.</p>
+      <label>Pick a day</label>
+      <div class="day-pills" id="dayPills"></div>
+      <div class="grid2" style="margin-top:8px">
+        <div>
+          <h3>⭐ Top 3 — #1 makes today a success</h3>
+          <div id="dailyTop3"></div>
+          <h3>• Actions for <span id="dailyDateLabel"></span></h3>
+          <div id="dailyActions"></div>
+          <button class="btn small" onclick="addDailyAction()">+ Add action</button>
+          <div class="stat" style="margin-top:14px"><b id="dailyProgress">0%</b><span>Actions done today</span></div>
+        </div>
+        <div>
+          <h3>— Notes / Events / Moods</h3>
+          <p class="muted">Single-sentence entries as things pop up. This <i>is</i> your mood tracker — with context.</p>
+          <div id="dailyNotes"></div>
+          <button class="btn small" onclick="addDailyNote()">+ Add note</button>
+
+          <h3 style="margin-top:18px">😊 Mood today + context</h3>
+          <div class="grid2" style="gap:8px">
+            <div>
+              <label>How did I feel?</label>
+              <select id="dailyMood">
+                <option value="">— pick —</option>
+                <option value="1">😞 Low</option>
+                <option value="2">😕 Meh</option>
+                <option value="3">😐 Okay</option>
+                <option value="4">🙂 Good</option>
+                <option value="5">😄 Great</option>
+              </select>
+            </div>
+            <div>
+              <label>Energy (1-10)</label>
+              <input type="text" id="dailyEnergy" placeholder="e.g. 6">
+            </div>
+          </div>
+          <label style="margin-top:10px">What was I doing / focusing on when I felt this?</label>
+          <textarea id="dailyMoodContext" placeholder="Context: what happened that day/week?"></textarea>
+
+          <h3 style="margin-top:18px">✅ Did today succeed?</h3>
+          <textarea id="dailySuccess" placeholder="Did I do #1? What made today good or hard?"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- All days print view -->
+    <div id="allDailyPrint" style="margin-top:16px"></div>
+  </section>
+
+  <!-- HABITS & MOOD -->
+  <section id="tab-habits" class="hidden">
+    <div class="grid3" style="margin-bottom:16px">
+      <div class="stat"><b id="statHabitPct">0%</b><span>Habit completion</span></div>
+      <div class="stat"><b id="statActionsDone">0</b><span>Actions completed</span></div>
+      <div class="stat"><b id="statAvgMood">—</b><span>Average mood</span></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h2>Mood Overview</h2>
+      <p class="muted">Your mood with context — tap a bar to jump to that day. Look for patterns: what was happening on good/bad days?</p>
+      <div class="mood-bars" id="moodBars"></div>
+      <div style="height:22px"></div>
+    </div>
+    <div class="card">
+      <h2>Pattern Spotting</h2>
+      <p class="muted">At month-end, answer in your Monthly Reflection (Monthly Log tab). Questions:</p>
+      <ol style="line-height:1.7; font-size:14px; margin:8px 0 0 18px">
+        <li>Which days felt best? What were you doing?</li>
+        <li>Which days felt hardest? What pattern shows up?</li>
+        <li>Which habit stuck? Which was too big — how can you shrink it?</li>
+        <li>What will you commit to next month — and what will you drop?</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="tab-guide" class="hidden">
+    <div class="grid2">
+      <div class="card">
+        <h2>📖 The System (from the video)</h2>
+        <h3>1. Actions, not tasks</h3>
+        <p class="muted">A task list gets in the way of the life you want. An action plan is the way to it. One action at a time.</p>
+        <h3>2. Friction is a feature</h3>
+        <p class="muted">Writing by hand + a daily list forces you to choose. If it's not worth rewriting, it's probably not worth your time. Hack <i>down</i> what you do, not hack time to do more.</p>
+        <h3>3. Daily Top 3</h3>
+        <p class="muted">Number your top 3. #1 = the one thing that makes today a success. Everything else is a bonus.</p>
+        <h3>4. Timeline &gt; Calendar</h3>
+        <p class="muted">Calendars track what you <i>thought</i> would happen. The timeline records what <i>actually</i> did — an accurate record of your life.</p>
+        <h3>5. Habits: max 3, tiny, 30 days</h3>
+        <p class="muted">Real change is hard. More behaviors at once = less change. Week 1 is a test run, then adjust.</p>
+        <h3>6. Mood with context</h3>
+        <p class="muted">Notes + moods + events as single sentences create context organically. No extra energy needed when you're low.</p>
+      </div>
+      <div class="card">
+        <h2>🗂️ Index</h2>
+        <p class="muted">Your planner sections:</p>
+        <table>
+          <tr><td><b>Monthly Log</b></td><td>Timeline + Action Plan + Top 3 + Reflection</td></tr>
+          <tr><td><b>Daily Log</b></td><td>Top 3 + Actions + Notes/Moods + Success check</td></tr>
+          <tr><td><b>Habits &amp; Mood</b></td><td>Completion stats, mood chart, pattern spotting</td></tr>
+          <tr><td><b>Print</b></td><td>Use 🖨️ Print / Save PDF for a paper copy</td></tr>
+        </table>
+        <h3 style="margin-top:16px">ADHD-friendly rules</h3>
+        <ul style="line-height:1.7; font-size:14px; margin:8px 0 0 18px">
+          <li>One notebook, one place — no app-switching.</li>
+          <li>Max 3 priorities. Everything else is bonus.</li>
+          <li>If a list gets long, ask: "What can I drop today?"</li>
+          <li>Done is better than perfect. A messy page still counts.</li>
+          <li>Less screen time = more presence. This planner saves offline.</li>
+        </ul>
+        <p class="muted" style="margin-top:12px">💾 Your entries auto-save in this browser. Use <b>Export</b> to back up as JSON, or <b>Print → Save as PDF</b> for a paper version.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>Built from Ryder Carol's Bullet Journal Method • One notebook system • Write a better life, one action at a time 📓<br><span style="font-size:11px">Works offline • Your data stays on your phone • Add to Home Screen to install</span></footer>
+<div class="toast hidden" id="toast">Saved ✓</div>
+
+<!-- Mobile bottom nav -->
+<nav class="bottom-nav" id="bottomNav">
+  <button data-tab="monthly" class="active" onclick="showTab('monthly')"><span>📅</span>Monthly</button>
+  <button data-tab="daily" onclick="showTab('daily')"><span>✅</span>Daily</button>
+  <button data-tab="habits" onclick="showTab('habits')"><span>🌱</span>Habits</button>
+  <button data-tab="guide" onclick="showTab('guide')"><span>📖</span>Guide</button>
+</nav>
+
+<script>
+const LS_KEY = 'bujo-planner-v2';
+let state = loadState();
+let currentDate = new Date(); // Dec 2026 context: use real today, default view will be this month
+// Force start at Dec 2026 if today is Nov 2026? Use actual today month
+let viewYear = currentDate.getFullYear();
+let viewMonth = currentDate.getMonth(); // 0-indexed
+let selectedDay = currentDate.getDate();
+
+function monthKey(y,m){ return y + '-' + String(m+1).padStart(2,'0'); }
+function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate(); }
+function monthName(y,m){ return new Date(y,m,1).toLocaleString('en-US',{month:'long', year:'numeric'}); }
+function dayLetter(y,m,d){ return new Date(y,m,d).toLocaleString('en-US',{weekday:'short'})[0]; }
+function dayFull(y,m,d){ return new Date(y,m,d).toLocaleString('en-US',{weekday:'short', month:'short', day:'numeric'}); }
+
+function defaultMonth(){
+  return {
+    monthlyActions: [{text:'', done:false},{text:'', done:false},{text:'', done:false}],
+    monthlyTop3: ['','',''],
+    monthlyNotes:'', monthlyReflection:'',
+    habits: ['',' ',' '],
+    habitChecks: [[],[],[]], // [habit][day-1] = true
+    timeline: {}, // day -> text
+    mood: {}, // day -> 1-5
+    daily: {} // day -> {top3:[], actions:[], notes:[], mood:'', energy:'', moodContext:'', success:''}
+  };
+}
+function loadState(){
+  try{ const s = JSON.parse(localStorage.getItem(LS_KEY)); if(s && s.months) return s; }catch(e){}
+  return { months: {} };
+}
+function saveState(showToast=true){
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+  if(showToast){ const t=document.getElementById('toast'); t.classList.remove('hidden'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.add('hidden'),1200); }
+}
+function getMonthData(){
+  const k = monthKey(viewYear, viewMonth);
+  if(!state.months[k]) state.months[k] = defaultMonth();
+  // ensure habitChecks length
+  const md = state.months[k];
+  if(!md.habitChecks) md.habitChecks=[[],[],[]];
+  while(md.habitChecks.length<3) md.habitChecks.push([]);
+  if(!md.daily) md.daily={};
+  if(!md.timeline) md.timeline={};
+  if(!md.mood) md.mood={};
+  return md;
+}
+function getDaily(d){
+  const md = getMonthData();
+  if(!md.daily[d]) md.daily[d] = { top3:['','',''], actions:[{text:'',done:false}], notes:[{text:''}], mood:'', energy:'', moodContext:'', success:'' };
+  const dd = md.daily[d];
+  if(!dd.top3) dd.top3=['','',''];
+  if(!dd.actions || !dd.actions.length) dd.actions=[{text:'',done:false}];
+  if(!dd.notes || !dd.notes.length) dd.notes=[{text:''}];
+  return dd;
+}
+
+function changeMonth(delta){
+  viewMonth += delta;
+  if(viewMonth<0){viewMonth=11; viewYear--;}
+  if(viewMonth>11){viewMonth=0; viewYear++;}
+  selectedDay = Math.min(selectedDay, daysInMonth(viewYear, viewMonth));
+  renderAll();
+}
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  ['monthly','daily','habits','guide'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden', t!==name));
+  document.getElementById('howtoStrip').style.display = (name==='monthly') ? 'block' : 'none';
+  if(name==='daily') renderDaily();
+  if(name==='habits') renderStats();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderAll(){
+  document.getElementById('monthLabel').textContent = monthName(viewYear, viewMonth);
+  renderTimeline();
+  renderMonthlyActions();
+  renderMonthlyTop3();
+  renderHabitNames();
+  renderHabitTable();
+  renderDaily();
+  renderStats();
+  renderAllDailyPrint();
+  // restore monthly notes
+  const md = getMonthData();
+  document.getElementById('monthlyNotes').value = md.monthlyNotes||'';
+  document.getElementById('monthlyReflection').value = md.monthlyReflection||'';
+}
+
+/* Timeline */
+function renderTimeline(){
+  const md = getMonthData();
+  const n = daysInMonth(viewYear, viewMonth);
+  const tb = document.getElementById('timelineBody');
+  tb.innerHTML='';
+  for(let d=1; d<=n; d++){
+    const tr = document.createElement('tr');
+    const isToday = (d===currentDate.getDate() && viewMonth===currentDate.getMonth() && viewYear===currentDate.getFullYear());
+    tr.innerHTML = `
+      <td class="day-num" ${isToday?'style="color:var(--accent)"':''}>${d}${isToday?' •':''}</td>
+      <td class="day-letter">${dayLetter(viewYear,viewMonth,d)}</td>
+      <td><input class="timeline-input" data-day="${d}" value="${escapeHtml(md.timeline[d]||'')}" placeholder="Most noteworthy thing today..."></td>
+      <td><select class="mood-select" data-day="${d}">
+        <option value="">—</option>
+        ${[1,2,3,4,5].map(v=>`<option value="${v}" ${md.mood[d]==v?'selected':''}>${['','😞','😕','😐','🙂','😄'][v]}</option>`).join('')}
+      </select></td>`;
+    tb.appendChild(tr);
+  }
+  tb.querySelectorAll('.timeline-input').forEach(inp=>{
+    inp.addEventListener('input', e=>{ md.timeline[e.target.dataset.day]=e.target.value; saveState(false); });
+  });
+  tb.querySelectorAll('.mood-select').forEach(sel=>{
+    sel.addEventListener('change', e=>{ md.mood[e.target.dataset.day]=e.target.value; const dd=getDaily(+e.target.dataset.day); dd.mood=e.target.value; saveState(); renderStats(); renderDayPills(); });
+  });
+}
+
+/* Monthly actions */
+function renderMonthlyActions(){
+  const md = getMonthData();
+  const c = document.getElementById('monthlyActions');
+  c.innerHTML='';
+  md.monthlyActions.forEach((a,i)=>{
+    const row=document.createElement('div'); row.className='list-row';
+    row.innerHTML=`<div class="check ${a.done?'done':''}" onclick="toggleMonthlyAction(${i})">${a.done?'✓':''}</div>
+      <input type="text" value="${escapeHtml(a.text)}" placeholder="Action for this month..." oninput="updateMonthlyAction(${i}, this.value)">
+      <button class="del" onclick="removeMonthlyAction(${i})">×</button>`;
+    c.appendChild(row);
+  });
+}
+function updateMonthlyAction(i,v){ getMonthData().monthlyActions[i].text=v; saveState(false); }
+function toggleMonthlyAction(i){ const a=getMonthData().monthlyActions[i]; a.done=!a.done; saveState(); renderMonthlyActions(); }
+function removeMonthlyAction(i){ getMonthData().monthlyActions.splice(i,1); saveState(); renderMonthlyActions(); }
+function addMonthlyAction(){ getMonthData().monthlyActions.push({text:'',done:false}); saveState(false); renderMonthlyActions(); }
+
+function renderMonthlyTop3(){
+  const md=getMonthData();
+  const c=document.getElementById('monthlyTop3'); c.innerHTML='';
+  md.monthlyTop3.forEach((v,i)=>{
+    const row=document.createElement('div'); row.className='top3-row';
+    row.innerHTML=`<div class="top-num ${i===0?'n1':''}">${i+1}</div><input type="text" value="${escapeHtml(v)}" placeholder="${i===0?'The one thing that makes this month a success':'Priority '+(i+1)}" oninput="getMonthData().monthlyTop3[${i}]=this.value; saveState(false)">`;
+    c.appendChild(row);
+  });
+}
+
+/* Habits */
+function renderHabitNames(){
+  const md=getMonthData();
+  const c=document.getElementById('habitNames'); c.innerHTML='';
+  const placeholders=['Habit 1 — tiny action (e.g. 2-min stretch)','Habit 2 — tiny action (e.g. read 1 page)','Habit 3 — tiny action (e.g. 10-min walk)'];
+  md.habits.forEach((h,i)=>{
+    const div=document.createElement('div');
+    div.innerHTML=`<label>Habit ${i+1}</label><input type="text" value="${escapeHtml(h)}" placeholder="${placeholders[i]}" oninput="getMonthData().habits[${i}]=this.value; saveState(false); renderHabitTable()">`;
+    c.appendChild(div);
+  });
+}
+function renderHabitTable(){
+  const md=getMonthData();
+  const n=daysInMonth(viewYear, viewMonth);
+  const head=document.getElementById('habitHead');
+  head.innerHTML=`<tr><th>Habit ↓ / Day →</th>${Array.from({length:n},(_,i)=>`<th class="${i<7?'week1':''}">${i+1}</th>`).join('')}</tr>`;
+  const body=document.getElementById('habitBody'); body.innerHTML='';
+  md.habits.forEach((h,hi)=>{
+    const tr=document.createElement('tr');
+    let cells=`<td class="habit-name">${escapeHtml(h||('Habit '+(hi+1)))}</td>`;
+    for(let d=1; d<=n; d++){
+      const done = md.habitChecks[hi] && md.habitChecks[hi][d-1];
+      cells+=`<td class="${d<=7?'week1':''}"><button class="habit-check ${done?'done':''}" onclick="toggleHabit(${hi},${d})">${done?'✓':''}</button></td>`;
+    }
+    tr.innerHTML=cells; body.appendChild(tr);
+  });
+}
+function toggleHabit(hi,d){
+  const md=getMonthData();
+  if(!md.habitChecks[hi]) md.habitChecks[hi]=[];
+  md.habitChecks[hi][d-1]=!md.habitChecks[hi][d-1];
+  saveState(); renderHabitTable(); renderStats();
+}
+
+/* Daily */
+function renderDayPills(){
+  const md=getMonthData();
+  const n=daysInMonth(viewYear, viewMonth);
+  const c=document.getElementById('dayPills'); c.innerHTML='';
+  for(let d=1; d<=n; d++){
+    const b=document.createElement('button');
+    b.className='day-pill'+(d===selectedDay?' active':'')+((md.mood[d]||getDaily(d).mood)?' has-mood':'')+((d===currentDate.getDate()&&viewMonth===currentDate.getMonth()&&viewYear===currentDate.getFullYear())?' today':'');
+    b.textContent=d; b.title=dayFull(viewYear,viewMonth,d);
+    b.onclick=()=>{selectedDay=d; renderDaily();};
+    c.appendChild(b);
+  }
+}
+function renderDaily(){
+  renderDayPills();
+  document.getElementById('dailyDateLabel').textContent = dayFull(viewYear,viewMonth,selectedDay);
+  const dd=getDaily(selectedDay);
+  // Top3
+  const t3=document.getElementById('dailyTop3'); t3.innerHTML='';
+  dd.top3.forEach((v,i)=>{
+    const row=document.createElement('div'); row.className='top3-row';
+    row.innerHTML=`<div class="top-num ${i===0?'n1':''}">${i+1}</div><input type="text" value="${escapeHtml(v)}" placeholder="${i===0?'#1 — makes today a success':'Priority '+(i+1)}" oninput="getDaily(${selectedDay}).top3[${i}]=this.value; saveState(false)">`;
+    t3.appendChild(row);
+  });
+  // Actions
+  const ac=document.getElementById('dailyActions'); ac.innerHTML='';
+  dd.actions.forEach((a,i)=>{
+    const row=document.createElement('div'); row.className='list-row';
+    row.innerHTML=`<div class="check ${a.done?'done':''}" onclick="toggleDailyAction(${i})">${a.done?'✓':''}</div>
+      <input type="text" value="${escapeHtml(a.text)}" placeholder="• Action..." oninput="getDaily(${selectedDay}).actions[${i}].text=this.value; saveState(false); updateDailyProgress()">
+      <button class="del" onclick="removeDailyAction(${i})">×</button>`;
+    ac.appendChild(row);
+  });
+  // Notes
+  const nc=document.getElementById('dailyNotes'); nc.innerHTML='';
+  dd.notes.forEach((n,i)=>{
+    const row=document.createElement('div'); row.className='list-row';
+    row.innerHTML=`<span style="color:var(--muted); font-weight:800">—</span>
+      <input type="text" value="${escapeHtml(n.text)}" placeholder="Note / event / mood..." oninput="getDaily(${selectedDay}).notes[${i}].text=this.value; saveState(false)">
+      <button class="del" onclick="removeDailyNote(${i})">×</button>`;
+    nc.appendChild(row);
+  });
+  document.getElementById('dailyMood').value = dd.mood||'';
+  document.getElementById('dailyEnergy').value = dd.energy||'';
+  document.getElementById('dailyMoodContext').value = dd.moodContext||'';
+  document.getElementById('dailySuccess').value = dd.success||'';
+  updateDailyProgress();
+  renderAllDailyPrint();
+}
+function updateDailyProgress(){
+  const dd=getDaily(selectedDay);
+  const filled=dd.actions.filter(a=>a.text.trim());
+  const done=filled.filter(a=>a.done).length;
+  document.getElementById('dailyProgress').textContent = filled.length? Math.round(done/filled.length*100)+'%' : '0%';
+}
+function toggleDailyAction(i){ const a=getDaily(selectedDay).actions[i]; a.done=!a.done; saveState(); renderDaily(); }
+function removeDailyAction(i){ getDaily(selectedDay).actions.splice(i,1); saveState(); renderDaily(); }
+function addDailyAction(){ getDaily(selectedDay).actions.push({text:'',done:false}); saveState(false); renderDaily(); }
+function removeDailyNote(i){ getDaily(selectedDay).notes.splice(i,1); saveState(); renderDaily(); }
+function addDailyNote(){ getDaily(selectedDay).notes.push({text:''}); saveState(false); renderDaily(); }
+
+document.getElementById('dailyMood').addEventListener('change', e=>{ const v=e.target.value; getDaily(selectedDay).mood=v; getMonthData().mood[selectedDay]=v; saveState(); renderDayPills(); renderStats(); });
+document.getElementById('dailyEnergy').addEventListener('input', e=>{ getDaily(selectedDay).energy=e.target.value; saveState(false); });
+document.getElementById('dailyMoodContext').addEventListener('input', e=>{ getDaily(selectedDay).moodContext=e.target.value; saveState(false); });
+document.getElementById('dailySuccess').addEventListener('input', e=>{ getDaily(selectedDay).success=e.target.value; saveState(false); });
+document.getElementById('monthlyNotes').addEventListener('input', e=>{ getMonthData().monthlyNotes=e.target.value; saveState(false); });
+document.getElementById('monthlyReflection').addEventListener('input', e=>{ getMonthData().monthlyReflection=e.target.value; saveState(false); });
+
+/* Stats + mood chart */
+function renderStats(){
+  const md=getMonthData();
+  const n=daysInMonth(viewYear, viewMonth);
+  // habit pct
+  let total=0, done=0;
+  md.habits.forEach((h,hi)=>{ if(h.trim()){ total+=n; for(let d=0;d<n;d++) if(md.habitChecks[hi]&&md.habitChecks[hi][d]) done++; }});
+  document.getElementById('statHabitPct').textContent = total? Math.round(done/total*100)+'%' : '—';
+  // actions done
+  let adone=0;
+  Object.values(md.daily||{}).forEach(dd=>{ (dd.actions||[]).forEach(a=>{ if(a.done&&a.text.trim()) adone++; }); });
+  md.monthlyActions.forEach(a=>{ if(a.done&&a.text.trim()) adone++; });
+  document.getElementById('statActionsDone').textContent = adone;
+  // avg mood
+  const moods=Object.values(md.mood||{}).filter(v=>v).map(Number);
+  document.getElementById('statAvgMood').textContent = moods.length? (moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1)+' / 5' : '—';
+  // bars
+  const bars=document.getElementById('moodBars'); bars.innerHTML='';
+  for(let d=1; d<=n; d++){
+    const m = md.mood[d] || (md.daily[d]&&md.daily[d].mood) || 0;
+    const bar=document.createElement('div');
+    bar.className='mood-bar'+(m?(' m'+m):'');
+    bar.style.height = m? (20 + m*18)+'px' : '8px';
+    bar.title = dayFull(viewYear,viewMonth,d) + (m?(' — mood '+m):'');
+    bar.innerHTML=`<span>${d}</span>`;
+    bar.onclick=()=>{ selectedDay=d; showTab('daily'); };
+    bars.appendChild(bar);
+  }
+}
+
+function renderAllDailyPrint(){
+  const md=getMonthData();
+  const n=daysInMonth(viewYear, viewMonth);
+  const c=document.getElementById('allDailyPrint');
+  let html='<div class="card page-break"><h2>All Daily Logs — '+monthName(viewYear,viewMonth)+' (print view)</h2><p class="muted">For printing: each day below. In the app, use the day picker above to edit one day at a time.</p>';
+  for(let d=1; d<=n; d++){
+    const dd=md.daily[d];
+    const tl=md.timeline[d]||'';
+    const mood=md.mood[d]||(dd&&dd.mood)||'';
+    html+=`<div style="border-top:1px solid var(--line); padding:12px 0">
+      <b>${dayFull(viewYear,viewMonth,d)}</b> ${mood?('— Mood: '+['','😞','😕','😐','🙂','😄'][mood]):''}
+      ${dd&&dd.top3&&dd.top3.some(x=>x.trim())?`<div style="margin-top:6px"><b>Top 3:</b> ${dd.top3.filter(x=>x.trim()).map((x,i)=>`${i+1}. ${escapeHtml(x)}`).join(' &nbsp;|&nbsp; ')}</div>`:''}
+      ${dd&&dd.actions&&dd.actions.some(a=>a.text.trim())?`<div style="margin-top:4px">${dd.actions.filter(a=>a.text.trim()).map(a=>`<div>${a.done?'☑':'☐'} ${escapeHtml(a.text)}</div>`).join('')}</div>`:''}
+      ${dd&&dd.notes&&dd.notes.some(x=>x.text.trim())?`<div style="margin-top:4px">${dd.notes.filter(x=>x.text.trim()).map(x=>`<div>— ${escapeHtml(x.text)}</div>`).join('')}</div>`:''}
+      ${tl?`<div style="margin-top:4px"><i>Timeline:</i> ${escapeHtml(tl)}</div>`:''}
+      ${dd&&dd.success?`<div style="margin-top:4px"><i>Success check:</i> ${escapeHtml(dd.success)}</div>`:''}
+    </div>`;
+  }
+  html+='</div>';
+  c.innerHTML=html;
+}
+
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='bullet-journal-planner-backup.json'; a.click();
+}
+function clearMonth(){
+  if(!confirm('Clear ALL entries for '+monthName(viewYear,viewMonth)+'? This cannot be undone.')) return;
+  const k=monthKey(viewYear,viewMonth); delete state.months[k]; saveState(); renderAll();
+}
+
+// Init: if today is Nov 2026, jump to Dec 2026 as the planner month? Keep today month but selectedDay=today.
+// Actually set view to next month if today is 28th+? Keep simple: stay on current month.
+renderAll();
+
+// Sync bottom nav with tabs
+const _origShowTab = showTab;
+showTab = function(name){
+  _origShowTab(name);
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+};
+
+// PWA: register service worker for offline use
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      console.log('Service worker registered', reg.scope);
+    }).catch(err => console.log('SW failed', err));
+  });
+}
+
+// PWA: install prompt (Android Chrome)
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBanner();
+});
+function showInstallBanner(){
+  let b = document.getElementById('installBanner');
+  if(!b){
+    b = document.createElement('div');
+    b.id = 'installBanner';
+    b.className = 'install-banner show';
+    b.innerHTML = '📲 <b>Install this app:</b> Tap <b>Install</b> to add BuJo Planner to your home screen — works offline, no App Store needed. <button class="btn small" style="margin-left:8px" onclick="installApp()">Install</button> <button class="btn small secondary" onclick="this.parentElement.remove()">Later</button>';
+    document.querySelector('.wrap').prepend(b);
+  } else { b.classList.add('show'); }
+}
+async function installApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const {outcome} = await deferredPrompt.userChoice;
+    console.log('Install outcome', outcome);
+    deferredPrompt = null;
+    const b=document.getElementById('installBanner'); if(b) b.remove();
+  } else {
+    alert('To install:\n\nAndroid: Tap ⋮ menu → "Install app" / "Add to Home screen"\n\niPhone: Tap Share ⬆️ → "Add to Home Screen"');
+  }
+}
+// Detect iOS and show hint once
+(function(){
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  if(isIOS && !isStandalone && !sessionStorage.getItem('iosHintShown')){
+    setTimeout(()=>{
+      const b=document.createElement('div');
+      b.className='install-banner show';
+      b.innerHTML='📲 <b>Install on iPhone:</b> Tap the Share button ⬆️ at the bottom, then <b>"Add to Home Screen"</b>. <button class="btn small secondary" style="margin-left:8px" onclick="this.parentElement.remove(); sessionStorage.setItem(\'iosHintShown\',\'1\')">Got it</button>';
+      document.querySelector('.wrap').prepend(b);
+    }, 1500);
+  }
+})();
+</script>
+</body>
+</html>

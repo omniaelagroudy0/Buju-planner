@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bujo-planner-v2';
+const CACHE_NAME = 'bujo-planner-v3';
 const ASSETS = [
   './',
   './index.html',

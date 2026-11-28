@@ -177,7 +177,7 @@
         <div class="month-label" id="monthLabel">December 2026</div>
         <button onclick="changeMonth(1)">›</button>
       </div>
-      <button class="btn secondary" onclick="window.print()">🖨️ Print / Save PDF</button>
+      <button class="btn secondary" onclick="printPage()">🖨️ Print / Save PDF</button>
       <button class="btn ghost" onclick="exportData()">⬇ Export</button>
       <button class="btn ghost" onclick="clearMonth()">Clear month</button>
     </div>
@@ -686,9 +686,26 @@ function renderAllDailyPrint(){
 
 function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-function exportData(){
-  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='bullet-journal-planner-backup.json'; a.click();
+function isNativeApp(){ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+async function exportData(){
+  const json=JSON.stringify(state,null,2);
+  const fname='bullet-journal-planner-backup.json';
+  if(isNativeApp()){
+    try{
+      const P=window.Capacitor.Plugins;
+      const r=await P.Filesystem.writeFile({path:fname,data:json,directory:'CACHE',encoding:'utf8'});
+      await P.Share.share({title:'BuJo Planner backup',dialogTitle:'Save or send backup',url:r.uri});
+    }catch(e){
+      if(!(e&&String(e.message||e).toLowerCase().includes('cancel'))) alert('Export failed: '+(e&&e.message||e));
+    }
+    return;
+  }
+  const blob=new Blob([json],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname; a.click();
+}
+function printPage(){
+  if(window.AndroidPrint && window.AndroidPrint.print){ window.AndroidPrint.print(); return; }
+  window.print();
 }
 function clearMonth(){
   if(!confirm('Clear ALL entries for '+monthName(viewYear,viewMonth)+'? This cannot be undone.')) return;

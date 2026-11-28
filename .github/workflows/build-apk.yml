@@ -34,6 +34,9 @@ jobs:
           cp -r android-icons/* android/app/src/main/res/
           echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#191919</color></resources>' > android/app/src/main/res/values/ic_launcher_background.xml
 
+      - name: Add native print bridge
+        run: cp native/MainActivity.java android/app/src/main/java/com/omnia/bujo/MainActivity.java
+
       - name: Sync web files
         run: npx cap sync android
 

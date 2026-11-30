@@ -178,6 +178,7 @@
         <button onclick="changeMonth(1)">›</button>
       </div>
       <button class="btn secondary" onclick="printPage()">🖨️ Print / Save PDF</button>
+      <button class="btn ghost" onclick="loadPlan2027()">🎯 Load 2027 plan</button>
       <button class="btn ghost" onclick="exportData()">⬇ Export</button>
       <button class="btn ghost" onclick="clearMonth()">Clear month</button>
     </div>
@@ -706,6 +707,33 @@ async function exportData(){
 function printPage(){
   if(window.AndroidPrint && window.AndroidPrint.print){ window.AndroidPrint.print(); return; }
   window.print();
+}
+
+// ---- 2027 plan seed (fills only empty fields; never overwrites what you typed) ----
+function loadPlan2027(){
+  if(!confirm('Load the 2027 plan (monthly goals, 3 habits, daily tasks for all 365 days)? Anything you already typed is kept.')) return;
+  const habits=['Japanese 10 min','QA / Code 1 hr','Job / Freelance 1 hr'];
+  const wk=['Read / Knowledge 20 min','Security practice 30 min','Novel / Manga writing 30 min','Podcast / Faith review','Weekly review + plan next week','Rest day (light)','Draw / Content (warqty) 1 hr'];
+  const top3={0:['Fix CV + portfolio links','Apply to 5 QA jobs/week','Japanese N5 daily'],6:['JLPT N5 prep push','Freelance: 1 paid project','QA project #2 on GitHub']};
+  const def=['Pick QA portfolio / job focus','Freelance web-dev outreach','Japanese N5 progress'];
+  const actions=['Apply / follow up on QA jobs','Freelance web-dev outreach','warqty planner product work'];
+  for(let m=0;m<12;m++){
+    const k=monthKey(2027,m);
+    if(!state.months[k]) state.months[k]=defaultMonth();
+    const md=state.months[k];
+    if(!md.daily) md.daily={};
+    md.habits=md.habits.map((h,i)=> (h&&h.trim())?h:habits[i]);
+    const t=top3[m]||def; md.monthlyTop3=(md.monthlyTop3||['','','']).map((v,i)=>v||t[i]);
+    md.monthlyActions=(md.monthlyActions||[]).map((a,i)=>a.text?a:{text:actions[i]||'',done:false});
+    for(let d=1; d<=daysInMonth(2027,m); d++){
+      const dd=md.daily[d];
+      if(dd && dd.actions && dd.actions.some(a=>a.text)) continue;
+      const w=new Date(2027,m,d).getDay();
+      md.daily[d]={top3:['','',''],actions:['Japanese 10 min','QA / Code 1 hr','Job / Freelance 1 hr',wk[w]].map(t=>({text:t,done:false})),notes:[{text:''}],mood:'',energy:'',moodContext:'',success:''};
+    }
+  }
+  saveState(); renderAll();
+  alert('2027 plan loaded. Go to Jan 2027 with the month arrows.');
 }
 function clearMonth(){
   if(!confirm('Clear ALL entries for '+monthName(viewYear,viewMonth)+'? This cannot be undone.')) return;

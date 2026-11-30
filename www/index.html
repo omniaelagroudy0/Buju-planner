@@ -711,7 +711,7 @@ function printPage(){
 
 // ---- 2027 plan seed (fills only empty fields; never overwrites what you typed) ----
 function loadPlan2027(){
-  if(!confirm('Load the 2027 plan (monthly goals, 3 habits, daily tasks for all 365 days)? Anything you already typed is kept.')) return;
+  if(!confirm('Load the plan (Dec 2026 + all 2027: monthly goals, 3 habits, daily tasks for all 365 days)? Anything you already typed is kept.')) return;
   const habits=['Japanese 10 min','QA / Code 1 hr','Job / Freelance 1 hr'];
   const wk=['Read / Knowledge 20 min','Security practice 30 min','Novel / Manga writing 30 min','Podcast / Faith review','Weekly review + plan next week','Rest day (light)','Draw / Content (warqty) 1 hr'];
   const P=[
@@ -755,8 +755,25 @@ function loadPlan2027(){
       md.daily[d]={top3:['','',''],actions:['Japanese 10 min','QA / Code 1 hr','Job / Freelance 1 hr',wk[w]].map(t=>({text:t,done:false})),notes:[{text:''}],mood:'',energy:'',moodContext:'',success:''};
     }
   }
+  // December 2026 (bridge month): review + catch-up before the 2027 plan
+  {
+    const k=monthKey(2026,11);
+    if(!state.months[k]) state.months[k]=defaultMonth();
+    const md=state.months[k]; if(!md.daily) md.daily={};
+    md.habits=md.habits.map((h,i)=> (h&&h.trim())?h:habits[i]);
+    const T=['Japanese: review ch. 7-14 and catch up to the class','Finish CV, LinkedIn, GitHub for 2027 applications','Set up the daily routine (this app + one reminder)'];
+    const AC=['Apply to 3-5 QA jobs per week','Review 10 Japanese words per day (not only Anki)','Finish the warqty yearly planner design'];
+    md.monthlyTop3=(md.monthlyTop3||['','','']).map((v,i)=>v||T[i]);
+    md.monthlyActions=(md.monthlyActions||[]).map((a,i)=>a.text?a:{text:AC[i]||'',done:false});
+    for(let d=1; d<=31; d++){
+      const dd=md.daily[d];
+      if(dd && dd.actions && dd.actions.some(a=>a.text)) continue;
+      const w=new Date(2026,11,d).getDay();
+      md.daily[d]={top3:['','',''],actions:['Japanese review 15 min','QA / Code 1 hr','Job / Freelance 1 hr',wk[w]].map(t=>({text:t,done:false})),notes:[{text:''}],mood:'',energy:'',moodContext:'',success:''};
+    }
+  }
   saveState(); renderAll();
-  alert('2027 plan loaded. Go to Jan 2027 with the month arrows.');
+  alert('2026 (Dec) + 2027 plan loaded. Go to Jan 2027 with the month arrows.');
 }
 function clearMonth(){
   if(!confirm('Clear ALL entries for '+monthName(viewYear,viewMonth)+'? This cannot be undone.')) return;

@@ -714,17 +714,40 @@ function loadPlan2027(){
   if(!confirm('Load the 2027 plan (monthly goals, 3 habits, daily tasks for all 365 days)? Anything you already typed is kept.')) return;
   const habits=['Japanese 10 min','QA / Code 1 hr','Job / Freelance 1 hr'];
   const wk=['Read / Knowledge 20 min','Security practice 30 min','Novel / Manga writing 30 min','Podcast / Faith review','Weekly review + plan next week','Rest day (light)','Draw / Content (warqty) 1 hr'];
-  const top3={0:['Fix CV + portfolio links','Apply to 5 QA jobs/week','Japanese N5 daily'],6:['JLPT N5 prep push','Freelance: 1 paid project','QA project #2 on GitHub']};
-  const def=['Pick QA portfolio / job focus','Freelance web-dev outreach','Japanese N5 progress'];
-  const actions=['Apply / follow up on QA jobs','Freelance web-dev outreach','warqty planner product work'];
+  const P=[
+   ['Update CV, LinkedIn, GitHub','Selenium: element handling, waits, POM','Japanese ch. 15-17 + finish warqty yearly planner'],
+   ['Ramadan pace: protect 2 habits/day','Selenium: TestNG, data-driven, Allure','Japanese ch. 18-19 + publish coloring book on Payhip'],
+   ['Rest at Eid, then restart gently','Launch warqty planner and brand','Japanese ch. 20-21 + finish 8-page one-shot'],
+   ['API automation: REST Assured (Petstore)','Cucumber BDD polish + Git/basic CI','Japanese ch. 22-23 + start portfolio site'],
+   ['Portfolio site live','Weekly freelance proposals and outreach','Japanese ch. 24-25'],
+   ['Full N5 review + mock tests','Confirm JLPT registration is done','Q2 review (25 Jun) + reset goals for H2'],
+   ['Sit JLPT N5','Plan the N4 path','Keep QA and freelance habits going'],
+   ['OWASP Top 10 + Burp Suite labs','Mobile pentest basics (Android)','One CTF a week + turn findings into write-ups'],
+   ['2-3 new warqty templates','Batch content 4 weeks ahead','New QA test-plan package + Q3 review (24 Sep)'],
+   ['Inktober: draw daily 1-31 Oct','Push novel toward full first draft','New Manga-ka blog posts'],
+   ['Pick the next certification and study','Heavy applications month','Refresh CV with 2027 wins'],
+   ['Year review (31 Dec) + update Money Log','Draft the 2028 plan','Rest + optional Ren\'Py/Godot mini-project']];
+  const A=[
+   ['Apply to 5 tailored QA jobs per week','Practice Selenium 5 days a week','Draw 15 min most days'],
+   ['Apply to 3 jobs per week (lighter)','Quran/azkar targets up','Protect sleep'],
+   ['Follow up on every application','Post first warqty videos','Rest at Eid before restarting'],
+   ['Apply + follow up weekly','Run Petstore API tests in REST Assured','Portfolio site: wireframe + pages'],
+   ['Send freelance proposals weekly','Deploy the portfolio site','Light days at Eid al-Adha'],
+   ['Do one N5 mock test per week','Q2 review on 25 Jun','Mock interviews for QA roles'],
+   ['N5 exam day: sleep early and review lightly','Keep applying + freelance outreach','Plan N4 path'],
+   ['One OWASP lab per week','One CTF challenge per week','Write 1 security write-up'],
+   ['Finish 2 warqty templates','Batch 4 weeks of content','Update QA portfolio on GitHub'],
+   ['Draw one Inktober piece daily','Write novel chapters weekly','Post on the Manga-ka blog'],
+   ['Send 5+ applications per week','Study for the chosen certification','Update CV and LinkedIn'],
+   ['Year review on 31 Dec','Update Money Log totals','Draft 2028 goals']];
   for(let m=0;m<12;m++){
     const k=monthKey(2027,m);
     if(!state.months[k]) state.months[k]=defaultMonth();
     const md=state.months[k];
     if(!md.daily) md.daily={};
     md.habits=md.habits.map((h,i)=> (h&&h.trim())?h:habits[i]);
-    const t=top3[m]||def; md.monthlyTop3=(md.monthlyTop3||['','','']).map((v,i)=>v||t[i]);
-    md.monthlyActions=(md.monthlyActions||[]).map((a,i)=>a.text?a:{text:actions[i]||'',done:false});
+    md.monthlyTop3=(md.monthlyTop3||['','','']).map((v,i)=>v||P[m][i]);
+    md.monthlyActions=(md.monthlyActions||[]).map((a,i)=>a.text?a:{text:A[m][i]||'',done:false});
     for(let d=1; d<=daysInMonth(2027,m); d++){
       const dd=md.daily[d];
       if(dd && dd.actions && dd.actions.some(a=>a.text)) continue;

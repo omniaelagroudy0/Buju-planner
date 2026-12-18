@@ -263,6 +263,7 @@
       <p class="muted">Every morning: turn to a blank spread, write the date, scan yesterday for anything urgent, then write today's actions as clear single sentences.</p>
       <label>Pick a day</label>
       <div class="day-pills" id="dayPills"></div>
+      <div id="scholarCard" class="card" style="margin:10px 0;border-left:4px solid #8a6d3b"></div>
       <div class="grid2" style="margin-top:8px">
         <div>
           <h3>⭐ Top 3 — #1 makes today a success</h3>
@@ -387,6 +388,7 @@
   <button data-tab="guide" onclick="showTab('guide')"><span>📖</span>Guide</button>
 </nav>
 
+<script src="scholars.js"></script>
 <script>
 const LS_KEY = 'bujo-planner-v2';
 let state = loadState();
@@ -578,8 +580,16 @@ function renderDayPills(){
     c.appendChild(b);
   }
 }
+function renderScholar(){
+  const c=document.getElementById('scholarCard'); if(!c) return;
+  if(typeof SCHOLARS==='undefined'){ c.style.display='none'; return; }
+  const dt=new Date(viewYear,viewMonth,selectedDay);
+  const doy=Math.round((dt-new Date(viewYear,0,0))/864e5); // 1..366
+  const i=(doy-1)%SCHOLARS.length, a=SCHOLARS[i];
+  c.innerHTML=`<div class="muted" style="font-size:12px">🌙 Scholar of the day · ${i+1} / ${SCHOLARS.length}</div><b>${escapeHtml(a[0])}</b> <span class="muted">(${escapeHtml(a[1])}) · ${escapeHtml(a[2])}</span><div style="margin-top:4px">${escapeHtml(a[3])}</div>`;
+}
 function renderDaily(){
-  renderDayPills();
+  renderDayPills(); renderScholar();
   document.getElementById('dailyDateLabel').textContent = dayFull(viewYear,viewMonth,selectedDay);
   const dd=getDaily(selectedDay);
   // Top3
@@ -714,8 +724,8 @@ function loadPlan2027(){
   if(!confirm('Load the plan (Dec 2026 + all 2027: monthly goals, 3 habits, daily tasks for all 365 days)? Anything you already typed is kept.')) return;
   const habits=['Japanese 20 min','QA / Code 30 min','Read / Draw / Write 20 min'];
   const dayActs=(w,jp)=>{ // after-work plan: light on workdays (Sun-Thu), fuller on Fri/Sat
-    if(w===5||w===6) return [jp+' 1 hr','QA / Code 1 hr', w===5?'Rest day (light) + weekly review':'Draw / warqty / Novel 1 hr'];
-    return [jp+' 20 min',['QA / Code 30 min','Read 20 min','Security practice 30 min','Draw / Novel 20 min','Weekly review 20 min'][ [0,1,2,3,4][w===0?0:w] ] ];
+    if(w===5||w===6) return [jp+' 1 hr','QA / Code 1 hr', w===5?'Rest day (light) + weekly review':'Draw / warqty / Novel 1 hr','Scholar of the day (2 min)'];
+    return [jp+' 20 min',['QA / Code 30 min','Read 20 min','Security practice 30 min','Draw / Novel 20 min','Weekly review 20 min'][w], 'Scholar of the day (2 min)' ];
   };
 
   const wk=['Read / Knowledge 20 min','Security practice 30 min','Novel / Manga writing 30 min','Podcast / Faith review','Weekly review + plan next week','Rest day (light)','Draw / Content (warqty) 1 hr'];

@@ -1,7 +1,8 @@
-const CACHE_NAME = 'bujo-planner-v3';
+const CACHE_NAME = 'bujo-planner-v4';
 const ASSETS = [
   './',
   './index.html',
+  './scholars.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

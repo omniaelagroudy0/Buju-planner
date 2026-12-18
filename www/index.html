@@ -712,21 +712,26 @@ function printPage(){
 // ---- 2027 plan seed (fills only empty fields; never overwrites what you typed) ----
 function loadPlan2027(){
   if(!confirm('Load the plan (Dec 2026 + all 2027: monthly goals, 3 habits, daily tasks for all 365 days)? Anything you already typed is kept.')) return;
-  const habits=['Japanese 10 min','QA / Code 1 hr','Job / Freelance 1 hr'];
+  const habits=['Japanese 20 min','QA / Code 30 min','Read / Draw / Write 20 min'];
+  const dayActs=(w,jp)=>{ // after-work plan: light on workdays (Sun-Thu), fuller on Fri/Sat
+    if(w===5||w===6) return [jp+' 1 hr','QA / Code 1 hr', w===5?'Rest day (light) + weekly review':'Draw / warqty / Novel 1 hr'];
+    return [jp+' 20 min',['QA / Code 30 min','Read 20 min','Security practice 30 min','Draw / Novel 20 min','Weekly review 20 min'][ [0,1,2,3,4][w===0?0:w] ] ];
+  };
+
   const wk=['Read / Knowledge 20 min','Security practice 30 min','Novel / Manga writing 30 min','Podcast / Faith review','Weekly review + plan next week','Rest day (light)','Draw / Content (warqty) 1 hr'];
   const P=[
-   ['Update CV, LinkedIn, GitHub','Selenium: element handling, waits, POM','Japanese ch. 15-17 + finish warqty yearly planner'],
+   ['Succeed in the new job: learn the product and the team','Japanese: review ch. 7-14, then ch. 15-17','Selenium: waits, POM (small steps) + finish warqty planner'],
    ['Ramadan pace: protect 2 habits/day','Selenium: TestNG, data-driven, Allure','Japanese ch. 18-19 + publish coloring book on Payhip'],
    ['Rest at Eid, then restart gently','Launch warqty planner and brand','Japanese ch. 20-21 + finish 8-page one-shot'],
    ['API automation: REST Assured (Petstore)','Cucumber BDD polish + Git/basic CI','Japanese ch. 22-23 + start portfolio site'],
    ['Portfolio site live','Weekly freelance proposals and outreach','Japanese ch. 24-25'],
    ['Full N5 review + mock tests','Confirm JLPT registration is done','Q2 review (25 Jun) + reset goals for H2'],
-   ['Sit JLPT N5','Plan the N4 path','Keep QA and freelance habits going'],
+   ['Sit JLPT N5 (goal: pass)','Start N4 (Minna lessons 26+)','Keep QA habits light and steady'],
    ['OWASP Top 10 + Burp Suite labs','Mobile pentest basics (Android)','One CTF a week + turn findings into write-ups'],
    ['2-3 new warqty templates','Batch content 4 weeks ahead','New QA test-plan package + Q3 review (24 Sep)'],
    ['Inktober: draw daily 1-31 Oct','Push novel toward full first draft','New Manga-ka blog posts'],
    ['Pick the next certification and study','Heavy applications month','Refresh CV with 2027 wins'],
-   ['Year review (31 Dec) + update Money Log','Draft the 2028 plan','Rest + optional Ren\'Py/Godot mini-project']];
+   ['Sit JLPT N4 (stretch goal; N5 pass is already a win)','Year review (31 Dec) + update Money Log','Draft the 2028 plan + rest']];
   const A=[
    ['Apply to 5 tailored QA jobs per week','Practice Selenium 5 days a week','Draw 15 min most days'],
    ['Apply to 3 jobs per week (lighter)','Quran/azkar targets up','Protect sleep'],
@@ -734,12 +739,12 @@ function loadPlan2027(){
    ['Apply + follow up weekly','Run Petstore API tests in REST Assured','Portfolio site: wireframe + pages'],
    ['Send freelance proposals weekly','Deploy the portfolio site','Light days at Eid al-Adha'],
    ['Do one N5 mock test per week','Q2 review on 25 Jun','Mock interviews for QA roles'],
-   ['N5 exam day: sleep early and review lightly','Keep applying + freelance outreach','Plan N4 path'],
+   ['N5 exam day: sleep early and review lightly','Plan N4 path (Minna 26-50)','Keep QA / freelance habits light'],
    ['One OWASP lab per week','One CTF challenge per week','Write 1 security write-up'],
    ['Finish 2 warqty templates','Batch 4 weeks of content','Update QA portfolio on GitHub'],
    ['Draw one Inktober piece daily','Write novel chapters weekly','Post on the Manga-ka blog'],
    ['Send 5+ applications per week','Study for the chosen certification','Update CV and LinkedIn'],
-   ['Year review on 31 Dec','Update Money Log totals','Draft 2028 goals']];
+   ['Take JLPT N4 (stretch goal)','Year review on 31 Dec','Draft 2028 goals']];
   for(let m=0;m<12;m++){
     const k=monthKey(2027,m);
     if(!state.months[k]) state.months[k]=defaultMonth();
@@ -752,7 +757,7 @@ function loadPlan2027(){
       const dd=md.daily[d];
       if(dd && dd.actions && dd.actions.some(a=>a.text)) continue;
       const w=new Date(2027,m,d).getDay();
-      md.daily[d]={top3:['','',''],actions:['Japanese 10 min','QA / Code 1 hr','Job / Freelance 1 hr',wk[w]].map(t=>({text:t,done:false})),notes:[{text:''}],mood:'',energy:'',moodContext:'',success:''};
+      md.daily[d]={top3:['','',''],actions:dayActs(w,'Japanese').map(t=>({text:t,done:false})),notes:[{text:''}],mood:'',energy:'',moodContext:'',success:''};
     }
   }
   // December 2026 (bridge month): review + catch-up before the 2027 plan
@@ -761,15 +766,15 @@ function loadPlan2027(){
     if(!state.months[k]) state.months[k]=defaultMonth();
     const md=state.months[k]; if(!md.daily) md.daily={};
     md.habits=md.habits.map((h,i)=> (h&&h.trim())?h:habits[i]);
-    const T=['Japanese: review ch. 7-14 and catch up to the class','Finish CV, LinkedIn, GitHub for 2027 applications','Set up the daily routine (this app + one reminder)'];
-    const AC=['Apply to 3-5 QA jobs per week','Review 10 Japanese words per day (not only Anki)','Finish the warqty yearly planner design'];
+    const T=['Japanese: review ch. 7-14 and catch up to the class','Start the new job well: learn the product and the team','Set up the daily routine (this app + one reminder)'];
+    const AC=['Note 3 things I learn at work each week','Review 10 Japanese words per day (not only Anki)','Finish the warqty yearly planner design'];
     md.monthlyTop3=(md.monthlyTop3||['','','']).map((v,i)=>v||T[i]);
     md.monthlyActions=(md.monthlyActions||[]).map((a,i)=>a.text?a:{text:AC[i]||'',done:false});
     for(let d=1; d<=31; d++){
       const dd=md.daily[d];
       if(dd && dd.actions && dd.actions.some(a=>a.text)) continue;
       const w=new Date(2026,11,d).getDay();
-      md.daily[d]={top3:['','',''],actions:['Japanese review 15 min','QA / Code 1 hr','Job / Freelance 1 hr',wk[w]].map(t=>({text:t,done:false})),notes:[{text:''}],mood:'',energy:'',moodContext:'',success:''};
+      md.daily[d]={top3:['','',''],actions:dayActs(w,'Japanese review').map(t=>({text:t,done:false})),notes:[{text:''}],mood:'',energy:'',moodContext:'',success:''};
     }
   }
   saveState(); renderAll();
